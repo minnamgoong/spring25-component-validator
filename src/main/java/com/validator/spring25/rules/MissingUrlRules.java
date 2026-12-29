@@ -76,7 +76,7 @@ public final class MissingUrlRules {
                             + "') has NO mapped URLs (neither class-level nor method-level @RequestMapping path).";
                     String fp = M001 + "|" + ctxName + "|" + summary.getClassName();
                     issues.add(new ValidationIssue(
-                            M001, "CONTROLLER_WITHOUT_URL", Severity.ERROR, ctxName,
+                            M001, "CONTROLLER_WITHOUT_URL", Severity.WARN, ctxName,
                             msg, summary.getClassLocation(), Collections.<SourceLocation>emptyList(), fp));
                 }
 

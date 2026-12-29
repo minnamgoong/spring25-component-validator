@@ -10,11 +10,11 @@ Spring 2.5.x (non-Boot, JDK 7) 환경에서 **Spring Context 로드 전(WAR 패�
 ## 1. 다운로드 또는 직접 빌드
 
 ### 바로 다운로드 (빌드 불필요)
-- [spring25-validator-1.0.1.jar 다운로드](https://raw.githubusercontent.com/minnamgoong/spring25-component-validator/main/dist/spring25-validator-1.0.1.jar) (`dist/spring25-validator-1.0.1.jar`, 283 KB 단일 Fat-JAR)
+- [spring25-validator-1.0.2.jar 다운로드](https://raw.githubusercontent.com/minnamgoong/spring25-component-validator/main/dist/spring25-validator-1.0.2.jar) (`dist/spring25-validator-1.0.2.jar`, 283 KB 단일 Fat-JAR)
 
 ```bash
-curl -fSL -o spring25-validator-1.0.1.jar \
-  https://raw.githubusercontent.com/minnamgoong/spring25-component-validator/main/dist/spring25-validator-1.0.1.jar
+curl -fSL -o spring25-validator-1.0.2.jar \
+  https://raw.githubusercontent.com/minnamgoong/spring25-component-validator/main/dist/spring25-validator-1.0.2.jar
 ```
 
 ### 소스에서 직접 빌드
@@ -22,7 +22,7 @@ curl -fSL -o spring25-validator-1.0.1.jar \
 mvn clean package
 ```
 
-생성 산출물: `target/spring25-validator-1.0.1.jar` (단일 Fat-JAR, 외부 라이브러리 설치 불필요)
+생성 산출물: `target/spring25-validator-1.0.2.jar` (단일 Fat-JAR, 외부 라이브러리 설치 불필요)
 
 ---
 
@@ -30,10 +30,10 @@ mvn clean package
 
 ```bash
 # 1) 패키징된 WAR 검증 (가장 권장)
-java -jar spring25-validator-1.0.1.jar --war /path/to/build/libs/app.war
+java -jar spring25-validator-1.0.2.jar --war /path/to/build/libs/app.war
 
 # 2) 설정 파일 + JUnit/JSON 리포트 함께 생성
-java -jar spring25-validator-1.0.1.jar \
+java -jar spring25-validator-1.0.2.jar \
   --war /path/to/build/libs/app.war \
   --config ./validator.yml \
   --format console,json,junit \
@@ -41,13 +41,13 @@ java -jar spring25-validator-1.0.1.jar \
   --junit-out ./build/reports/spring-validator.xml
 
 # 3) Gradle 빌드 중 WAR 압축 전 빠른 검사
-java -jar spring25-validator-1.0.1.jar \
+java -jar spring25-validator-1.0.2.jar \
   --classes-dir ./build/classes/java/main \
   --web-inf ./src/main/webapp/WEB-INF
 
 # 4) 기존 레거시 프로젝트에 점진적 도입 (Baseline 생성 후 신규 오류만 차단)
-java -jar spring25-validator-1.0.1.jar --war app.war --generate-baseline ./config/validator-baseline.json
-java -jar spring25-validator-1.0.1.jar --war app.war --baseline ./config/validator-baseline.json
+java -jar spring25-validator-1.0.2.jar --war app.war --generate-baseline ./config/validator-baseline.json
+java -jar spring25-validator-1.0.2.jar --war app.war --baseline ./config/validator-baseline.json
 ```
 
 ### 종료 코드 (Exit Code)
@@ -59,7 +59,7 @@ java -jar spring25-validator-1.0.1.jar --war app.war --baseline ./config/validat
 
 ## 3. 타깃 프로젝트 Gradle 연동 (`build.gradle`)
 
-생성된 `spring25-validator-1.0.1.jar`를 타깃 프로젝트의 `tools/` 폴더에 두고 아래 태스크를 추가합니다.
+생성된 `spring25-validator-1.0.2.jar`를 타깃 프로젝트의 `tools/` 폴더에 두고 아래 태스크를 추가합니다.
 
 ### 방식 A: `war` 생성 직후 자동 검증 (최종 배포물 기준)
 ```groovy
@@ -68,7 +68,7 @@ task validateSpringWar(type: JavaExec) {
     // 타깃 Gradle 자체가 JDK 7로 실행되는 경우 외부 JDK 8/11 경로 지정:
     // executable = "${System.env.JAVA8_HOME}/bin/java"
     main = 'com.validator.spring25.cli.Main' // Gradle 7+는 mainClass = '...'
-    classpath = files('tools/spring25-validator-1.0.1.jar')
+    classpath = files('tools/spring25-validator-1.0.2.jar')
     args = [
         '--war', war.archivePath.absolutePath, // Gradle 7+는 war.archiveFile.get().asFile.absolutePath
         '--format', 'console,junit',
@@ -84,7 +84,7 @@ war.finalizedBy validateSpringWar
 task validateSpringFast(type: JavaExec) {
     dependsOn tasks.named('classes')
     main = 'com.validator.spring25.cli.Main'
-    classpath = files('tools/spring25-validator-1.0.1.jar')
+    classpath = files('tools/spring25-validator-1.0.2.jar')
     args = [
         '--classes-dir', "$buildDir/classes/java/main",
         '--web-inf', file('src/main/webapp/WEB-INF').absolutePath,
@@ -108,7 +108,7 @@ task validateSpringFast(type: JavaExec) {
 | **U003** | `TRAILING_SLASH_SUFFIX_CONFLICT` | WARN | 후행 슬래시(`/a` vs `/a/`) 또는 Spring 2.5 기본 suffix(`/a` vs `/a.json`) 충돌 |
 | **U004** | `PATTERN_EQUIVALENT_CONFLICT` | ERROR | 구조적으로 동일한 URI 템플릿 충돌 (`/users/{id}` vs `/users/{userId}`) |
 | **U005** | `ANT_WILDCARD_AMBIGUITY` | WARN | 교차하는 Ant 와일드카드 패턴 모호성 (`/api/*/detail` vs `/api/order/*`) |
-| **M001** | `CONTROLLER_WITHOUT_URL` | ERROR | `@Controller`에 유효한 URL 매핑이 0개 |
+| **M001** | `CONTROLLER_WITHOUT_URL` | WARN | `@Controller`에 유효한 URL 매핑이 0개 |
 | **M002** | `EMPTY_MAPPING_PATH` | ERROR | `@RequestMapping` 경로 누락 또는 빈 문자열/공백 포함 |
 | **M003** | `CLASS_URL_WITHOUT_HANDLER_METHOD` | ERROR | 클래스 `@RequestMapping`은 있으나 `@RequestMapping` 메서드가 0개 |
 | **M004** | `UNMAPPED_PUBLIC_METHOD` | WARN | `@Controller` 내 `public` 메서드에 `@RequestMapping` 누락 |

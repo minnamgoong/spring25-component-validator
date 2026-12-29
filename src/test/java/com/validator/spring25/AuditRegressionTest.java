@@ -81,7 +81,7 @@ public class AuditRegressionTest {
 
         ValidationEngine.ValidationResult result = validateWar(war);
         assertEquals(1, result.getControllerCount());
-        assertFalse(hasRule(result, MissingUrlRules.M001, Severity.ERROR));
+        assertFalse(hasRule(result, MissingUrlRules.M001, Severity.WARN));
     }
 
     @Test

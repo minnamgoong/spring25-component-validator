@@ -73,7 +73,7 @@ public class MissingUrlAndCliTest {
             result = new ValidationEngine(new ValidatorConfig(), BaselineFilter.empty()).validate(archive);
         }
 
-        assertTrue(hasRule(result, MissingUrlRules.M001, Severity.ERROR));
+        assertTrue(hasRule(result, MissingUrlRules.M001, Severity.WARN));
         assertTrue(hasRule(result, MissingUrlRules.M002, Severity.ERROR));
         assertTrue(hasRule(result, MissingUrlRules.M003, Severity.ERROR));
         assertTrue(hasRule(result, MissingUrlRules.M004, Severity.WARN));
