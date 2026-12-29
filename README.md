@@ -10,7 +10,12 @@ Spring 2.5.x (non-Boot, JDK 7) 환경에서 **Spring Context 로드 전(WAR 패�
 ## 1. 다운로드 또는 직접 빌드
 
 ### 바로 다운로드 (빌드 불필요)
-- [spring25-validator-1.0.0.jar 다운로드](https://github.com/minnamgoong/spring25-component-validator/raw/main/dist/spring25-validator-1.0.0.jar) (`dist/spring25-validator-1.0.0.jar`, 283 KB 단일 Fat-JAR)
+- [spring25-validator-1.0.0.jar 다운로드](https://raw.githubusercontent.com/minnamgoong/spring25-component-validator/main/dist/spring25-validator-1.0.0.jar) (`dist/spring25-validator-1.0.0.jar`, 283 KB 단일 Fat-JAR)
+
+```bash
+curl -fSL -o spring25-validator-1.0.0.jar \
+  https://raw.githubusercontent.com/minnamgoong/spring25-component-validator/main/dist/spring25-validator-1.0.0.jar
+```
 
 ### 소스에서 직접 빌드
 ```bash
