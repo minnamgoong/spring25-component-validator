@@ -54,15 +54,27 @@ public final class BeanDuplicationRules {
             if (regs.size() < 2) {
                 continue;
             }
-            // Check whether at least one controller is involved OR two distinct classes collide
+
             boolean anyController = false;
+            int componentScanCount = 0;
             for (ContextGraph.BeanRegistration r : regs) {
                 if (r.isController()) {
                     anyController = true;
-                    break;
+                }
+                if (r.getSource() == ContextGraph.RegistrationSource.COMPONENT_SCAN) {
+                    componentScanCount++;
                 }
             }
-            // Report all same-context bean name collisions (fatal in Spring component-scan)
+
+            // In Spring 2.5.x, allowBeanDefinitionOverriding=true by default:
+            // Explicit XML <bean id="..."> overriding another XML <bean id="..."> (e.g., RmiProxyFactoryBean, DataSource)
+            // loads cleanly at startup. Only flag:
+            //   1) 2+ component-scan beans colliding on the same name (throws ConflictingBeanDefinitionException), OR
+            //   2) Any collision involving a @Controller bean (scan vs scan, scan vs XML, or XML vs XML controller).
+            if (componentScanCount < 2 && !anyController) {
+                continue;
+            }
+
             ContextGraph.BeanRegistration first = regs.get(0);
             List<SourceLocation> related = new ArrayList<SourceLocation>();
             StringBuilder classList = new StringBuilder();
@@ -79,10 +91,10 @@ public final class BeanDuplicationRules {
             }
             Collections.sort(sortedNames);
 
-            String scopeNote = anyController ? "Controller bean name" : "Scanned bean name";
+            String scopeNote = anyController ? "Controller bean name" : "Component-scanned bean name";
             String msg = scopeNote + " '" + beanName + "' is duplicated in context [" + ctx.getName()
                     + "] across " + regs.size() + " definitions: " + classList
-                    + " (causes ConflictingBeanDefinitionException or silent override on startup).";
+                    + " (causes ConflictingBeanDefinitionException or controller conflict on startup).";
             String fp = B001 + "|" + ctx.getName() + "|" + beanName + "|" + String.join(",", sortedNames);
             issues.add(new ValidationIssue(
                     B001, "DUPLICATE_BEAN_NAME", Severity.ERROR, ctx.getName(),

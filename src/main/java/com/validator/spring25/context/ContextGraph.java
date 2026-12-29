@@ -121,7 +121,9 @@ public final class ContextGraph {
             for (BeanRegistration reg : beans) {
                 addToMap(byName, reg.getBeanName(), reg);
                 for (String alias : reg.getAliases()) {
-                    addToMap(byName, alias, reg);
+                    if (!alias.equals(reg.getBeanName())) {
+                        addToMap(byName, alias, reg);
+                    }
                 }
                 addToMap(byClass, reg.getClassName(), reg);
             }

@@ -304,6 +304,36 @@ public class AuditRegressionTest {
         assertTrue(outBuf.toString().contains("api-servlet.xml"));
     }
 
+    @Test
+    public void test11NonControllerXmlBeanOverrideAndSameIdNameDoNotTriggerFalseB001() throws Exception {
+        byte[] ctrl = TestWarBuilder.ClassSpec.controller("com/app/web/PingController")
+                .addHandlerMethod("ping", "()V", 10, new String[]{"/ping"}, new String[]{"GET"}, null)
+                .toBytes();
+
+        File war = new TestWarBuilder()
+                .addStandardWebXml()
+                .addText("WEB-INF/applicationContext.xml",
+                        "<beans xmlns:context=\"http://www.springframework.org/schema/context\">\n"
+                        + "  <context:component-scan base-package=\"com.app\">\n"
+                        + "    <context:exclude-filter type=\"annotation\" expression=\"org.springframework.stereotype.Controller\"/>\n"
+                        + "  </context:component-scan>\n"
+                        + "  <bean id=\"remoteSvc\" class=\"org.springframework.remoting.rmi.RmiProxyFactoryBean\"/>\n"
+                        + "  <bean id=\"remoteSvc\" class=\"org.springframework.remoting.rmi.RmiProxyFactoryBean\"/>\n"
+                        + "  <bean id=\"sameAlias\" name=\"sameAlias\" class=\"org.springframework.remoting.rmi.RmiProxyFactoryBean\"/>\n"
+                        + "</beans>")
+                .addText("WEB-INF/api-servlet.xml",
+                        "<beans xmlns:context=\"http://www.springframework.org/schema/context\">\n"
+                        + "  <context:component-scan base-package=\"com.app\" use-default-filters=\"false\">\n"
+                        + "    <context:include-filter type=\"annotation\" expression=\"org.springframework.stereotype.Controller\"/>\n"
+                        + "  </context:component-scan>\n"
+                        + "</beans>")
+                .addClass("com/app/web/PingController", ctrl)
+                .buildWar(tmp.newFile("xml-override.war"));
+
+        ValidationEngine.ValidationResult result = validateWar(war);
+        assertEquals(0, result.getIssues().size());
+    }
+
     private ValidationEngine.ValidationResult validateWar(File war) throws Exception {
         try (WarInputArchive archive = new WarInputArchive(war)) {
             return new ValidationEngine(new ValidatorConfig(), BaselineFilter.empty()).validate(archive);

@@ -10,11 +10,11 @@ Spring 2.5.x (non-Boot, JDK 7) 환경에서 **Spring Context 로드 전(WAR 패�
 ## 1. 다운로드 또는 직접 빌드
 
 ### 바로 다운로드 (빌드 불필요)
-- [spring25-validator-1.0.0.jar 다운로드](https://raw.githubusercontent.com/minnamgoong/spring25-component-validator/main/dist/spring25-validator-1.0.0.jar) (`dist/spring25-validator-1.0.0.jar`, 283 KB 단일 Fat-JAR)
+- [spring25-validator-1.0.1.jar 다운로드](https://raw.githubusercontent.com/minnamgoong/spring25-component-validator/main/dist/spring25-validator-1.0.1.jar) (`dist/spring25-validator-1.0.1.jar`, 283 KB 단일 Fat-JAR)
 
 ```bash
-curl -fSL -o spring25-validator-1.0.0.jar \
-  https://raw.githubusercontent.com/minnamgoong/spring25-component-validator/main/dist/spring25-validator-1.0.0.jar
+curl -fSL -o spring25-validator-1.0.1.jar \
+  https://raw.githubusercontent.com/minnamgoong/spring25-component-validator/main/dist/spring25-validator-1.0.1.jar
 ```
 
 ### 소스에서 직접 빌드
@@ -22,7 +22,7 @@ curl -fSL -o spring25-validator-1.0.0.jar \
 mvn clean package
 ```
 
-생성 산출물: `target/spring25-validator-1.0.0.jar` (단일 Fat-JAR, 외부 라이브러리 설치 불필요)
+생성 산출물: `target/spring25-validator-1.0.1.jar` (단일 Fat-JAR, 외부 라이브러리 설치 불필요)
 
 ---
 
@@ -30,10 +30,10 @@ mvn clean package
 
 ```bash
 # 1) 패키징된 WAR 검증 (가장 권장)
-java -jar spring25-validator-1.0.0.jar --war /path/to/build/libs/app.war
+java -jar spring25-validator-1.0.1.jar --war /path/to/build/libs/app.war
 
 # 2) 설정 파일 + JUnit/JSON 리포트 함께 생성
-java -jar spring25-validator-1.0.0.jar \
+java -jar spring25-validator-1.0.1.jar \
   --war /path/to/build/libs/app.war \
   --config ./validator.yml \
   --format console,json,junit \
@@ -41,13 +41,13 @@ java -jar spring25-validator-1.0.0.jar \
   --junit-out ./build/reports/spring-validator.xml
 
 # 3) Gradle 빌드 중 WAR 압축 전 빠른 검사
-java -jar spring25-validator-1.0.0.jar \
+java -jar spring25-validator-1.0.1.jar \
   --classes-dir ./build/classes/java/main \
   --web-inf ./src/main/webapp/WEB-INF
 
 # 4) 기존 레거시 프로젝트에 점진적 도입 (Baseline 생성 후 신규 오류만 차단)
-java -jar spring25-validator-1.0.0.jar --war app.war --generate-baseline ./config/validator-baseline.json
-java -jar spring25-validator-1.0.0.jar --war app.war --baseline ./config/validator-baseline.json
+java -jar spring25-validator-1.0.1.jar --war app.war --generate-baseline ./config/validator-baseline.json
+java -jar spring25-validator-1.0.1.jar --war app.war --baseline ./config/validator-baseline.json
 ```
 
 ### 종료 코드 (Exit Code)
@@ -59,7 +59,7 @@ java -jar spring25-validator-1.0.0.jar --war app.war --baseline ./config/validat
 
 ## 3. 타깃 프로젝트 Gradle 연동 (`build.gradle`)
 
-생성된 `spring25-validator-1.0.0.jar`를 타깃 프로젝트의 `tools/` 폴더에 두고 아래 태스크를 추가합니다.
+생성된 `spring25-validator-1.0.1.jar`를 타깃 프로젝트의 `tools/` 폴더에 두고 아래 태스크를 추가합니다.
 
 ### 방식 A: `war` 생성 직후 자동 검증 (최종 배포물 기준)
 ```groovy
@@ -68,7 +68,7 @@ task validateSpringWar(type: JavaExec) {
     // 타깃 Gradle 자체가 JDK 7로 실행되는 경우 외부 JDK 8/11 경로 지정:
     // executable = "${System.env.JAVA8_HOME}/bin/java"
     main = 'com.validator.spring25.cli.Main' // Gradle 7+는 mainClass = '...'
-    classpath = files('tools/spring25-validator-1.0.0.jar')
+    classpath = files('tools/spring25-validator-1.0.1.jar')
     args = [
         '--war', war.archivePath.absolutePath, // Gradle 7+는 war.archiveFile.get().asFile.absolutePath
         '--format', 'console,junit',
@@ -84,7 +84,7 @@ war.finalizedBy validateSpringWar
 task validateSpringFast(type: JavaExec) {
     dependsOn tasks.named('classes')
     main = 'com.validator.spring25.cli.Main'
-    classpath = files('tools/spring25-validator-1.0.0.jar')
+    classpath = files('tools/spring25-validator-1.0.1.jar')
     args = [
         '--classes-dir', "$buildDir/classes/java/main",
         '--web-inf', file('src/main/webapp/WEB-INF').absolutePath,

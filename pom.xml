@@ -6,7 +6,7 @@
 
     <groupId>com.validator</groupId>
     <artifactId>spring25-validator</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <packaging>jar</packaging>
 
     <name>Spring 2.5.x Static Validator</name>
