@@ -1,0 +1,47 @@
+# Spring 2.5 Static Validator Configuration Sample
+spring:
+  # SPRING_2_5_STRICT: 서로 다른 Controller에 동일 URL이면 GET/POST가 달라도 ERROR (Spring 2.5 기본 동작)
+  # SPRING_3_1_COMPAT: HTTP Method/params가 다르면 허용
+  mappingMode: SPRING_2_5_STRICT
+  useTrailingSlashMatch: true
+  useDefaultSuffixPattern: true
+  beanNameGenerator: DEFAULT   # DEFAULT | FQCN
+
+  controllerAnnotations:
+    - org.springframework.stereotype.Controller
+  mappingAnnotations:
+    - org.springframework.web.bind.annotation.RequestMapping
+
+scan:
+  scanLibJars: true
+  # 내부 공통 JAR만 스캔하려면 패턴 지정 (비어 있으면 base-package 일치 클래스만 필터링하여 전체 JAR 탐색)
+  includeLibJars: []
+  excludeLibJars:
+    - "spring-*.jar"
+    - "commons-*.jar"
+
+rules:
+  # 규칙별 심각도 재정의: ERROR | WARN | INFO | OFF
+  B001: ERROR
+  B002: ERROR
+  B003: ERROR
+  B004: WARN
+  U001: ERROR
+  U002: ERROR
+  U003: WARN
+  U004: ERROR
+  U005: WARN
+  M001: ERROR
+  M002: ERROR
+  M003: ERROR
+  M004: WARN
+  M005: WARN
+  M006: WARN
+
+  # M004(public 메서드 매핑 누락) 검사에서 제외할 메서드 이름 패턴
+  ignoreMethods:
+    - "init*"
+    - "validate*"
+
+# 기존 레거시 이슈 억제용 베이스라인 파일 (선택)
+# baseline: ./config/validator-baseline.json
